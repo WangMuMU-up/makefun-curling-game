@@ -1,24 +1,31 @@
-// Broomweather — Curling on Slow Ice: a complete browser curling game
-// (Node 22, standard library only for this entrypoint). The game itself
-// lives in game/ as plain static files a desktop browser loads offline,
-// with no assets, no network requests, and no build step.
+// Broomweather: Aurora Nights — Curling on Slow Ice: a complete browser
+// curling game (Node 22, standard library only for this entrypoint). The
+// game itself lives in game/ as plain static files a desktop browser
+// loads offline, with no assets, no network requests, and no build step.
 //
-// How it plays: four ends, four stones a side, the hammer rule, guards,
-// freezes and takeouts. Before every throw you call the shot — draw,
-// guard, takeout or freeze (keys 1-4) — and making the call earns a style
-// point, so a brave skip can out-style a careful one even in a losing
-// end. Aim with the mouse (the dotted line previews the curl), hold mouse
-// or Space to charge the weight and release to throw, set curl with A/D
-// (W for a straight stone), fine-aim with the arrow keys, then sweep by
-// wiggling the mouse or holding S while your stone slides; M mutes.
-// The opposing skip simulates candidate shots with the same physics the
-// game runs — friction, curl from rotation, sweeping that carries the
-// stone farther and straightens its line, and elastic stone-on-stone
-// collisions. Three difficulties, or two players on one mouse, and all
-// sound (stone rumble, granite clicks, brush swishes) is synthesised live.
+// A floodlit sheet under animated aurora and snowfall: aurora light
+// reflected in the ice, a big glowing house, chunky granite stones,
+// glowing brush trails, collision shockwaves, scoring confetti. Quick
+// Match (2 ends) is the default; Classic (4 ends), Championship (8
+// ends) and two-players-one-mouse stretch the same game. Before every
+// throw you call one of five shots — draw, guard, takeout, freeze,
+// raise (keys 1-5) — and making the call earns a style point. Eight
+// puzzle challenges (button draws, threading the guard, freezes,
+// doubles, clearing the house, the raise) award up to 24 stars; eighteen
+// feats and a lifetime career record persist on the device. Three AI
+// skip personalities — Pippa the Patient, Soren the Surgeon, Vera the
+// Viper — simulate candidate shots with the same physics the game runs:
+// friction, curl from rotation, sweeping that carries the stone farther
+// and straightens its line, elastic stone-on-stone collisions. Aim with
+// the mouse (dotted preview, predicted landing ring, verdict chip), hold
+// mouse or Space to charge the weight into the sweet spot and release to
+// throw, set curl with A/D, then sweep by wiggling the mouse or holding
+// S. Pause (P), restart (R), settlement screen with rematch, a
+// three-step tutorial, generative aurora music (N) and synthesised rink
+// sound (M) round it out.
 //
-// Play it locally by opening game/index.html in a desktop browser, or
-// serve the folder with `npx serve game`.
+// Play it locally by serving the folder (`npx serve game`) and opening
+// it in a desktop browser.
 //
 // This file hands the entry in: it copies game/ and screenshots/ from
 // beside itself to the output directory and writes dossier.json there,

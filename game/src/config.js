@@ -1,5 +1,7 @@
-// Broomweather rink geometry and tuning, in rink units (roughly half-metres).
-// The sheet runs left to right: hack at the left, the house at the right.
+// Broomweather: Aurora Nights — rink geometry, match formats, called
+// shots, AI skip personalities and tuning, in rink units (roughly
+// half-metres). The sheet runs left to right: hack at the left, the
+// house at the right, floodlit under a polar sky.
 
 export const VIEW = { width: 1280, height: 720 };
 
@@ -19,15 +21,19 @@ export const RINK = {
 };
 
 export const TEAMS = [
-  { id: 0, name: "Ember", short: "EMB", handle: "#d64533", handleDark: "#8f2718", cloth: "#b73a2a" },
-  { id: 1, name: "Fjord", short: "FJO", handle: "#e9b93b", handleDark: "#9a7414", cloth: "#2c5f7c" },
+  { id: 0, name: "Ember", short: "EMB", handle: "#e8482f", handleDark: "#8f2718", cloth: "#c23a26", glow: "rgba(232,72,47,0.55)" },
+  { id: 1, name: "Fjord", short: "FJO", handle: "#f2c230", handleDark: "#9a7414", cloth: "#1f6f8b", glow: "rgba(242,194,48,0.55)" },
 ];
 
-export const MATCH = {
-  ends: 4,
-  stonesPerEnd: 4,    // per team; a short club match that stays readable
-  throwSeconds: 0,     // no clock: thinking time is part of curling
+// Match formats. Quick is the default: two ends, first stone in seconds.
+// Classic keeps the original four ends; Championship stretches to eight.
+export const FORMATS = {
+  quick: { id: "quick", label: "Quick Match", ends: 2, stonesPerEnd: 4, blurb: "2 ends · ~3 minutes" },
+  classic: { id: "classic", label: "Classic", ends: 4, stonesPerEnd: 4, blurb: "4 ends · the club game" },
+  championship: { id: "championship", label: "Championship", ends: 8, stonesPerEnd: 4, blurb: "8 ends · full distance" },
 };
+
+export const MATCH = { ends: 4, stonesPerEnd: 4, throwSeconds: 0 };
 
 // Physics tuning. Speeds are rink units per second.
 export const ICE = {
@@ -43,15 +49,36 @@ export const ICE = {
   drawSpeed: 17.4,
 };
 
+// Five called shots. Call it before you throw, make it for a style point.
+// `sweet` is the power-bar sweet spot (fraction of full weight) shown to
+// the player while charging.
 export const CALLED_SHOTS = [
-  { id: "draw", name: "Draw", blurb: "into the house" },
-  { id: "guard", name: "Guard", blurb: "front guard" },
-  { id: "takeout", name: "Takeout", blurb: "knock one out" },
-  { id: "freeze", name: "Freeze", blurb: "touch a counter" },
+  { id: "draw", name: "Draw", blurb: "into the house", sweet: [0.46, 0.58] },
+  { id: "guard", name: "Guard", blurb: "front guard", sweet: [0.35, 0.49] },
+  { id: "takeout", name: "Takeout", blurb: "knock one out", sweet: [0.67, 0.88] },
+  { id: "freeze", name: "Freeze", blurb: "touch a counter", sweet: [0.45, 0.57] },
+  { id: "raise", name: "Raise", blurb: "promote your own", sweet: [0.53, 0.68] },
 ];
 
+// Three AI skips, each a personality as well as a difficulty: Pippa hides
+// behind guards, Soren plays the percentages, Vera hunts takeouts.
 export const DIFFICULTY = {
-  club: { label: "Club", aimNoise: 0.016, powerNoise: 0.045, candidates: 90 },
-  skip: { label: "Skip", aimNoise: 0.008, powerNoise: 0.025, candidates: 160 },
-  champion: { label: "Champion", aimNoise: 0.0035, powerNoise: 0.012, candidates: 260 },
+  club: {
+    label: "Club", skipName: "Pippa", title: "Pippa the Patient",
+    blurb: "guard-first, gentle hands",
+    aimNoise: 0.016, powerNoise: 0.045, candidates: 90,
+    aggression: 0.2, guardBias: 0.9, drawBias: 0.3,
+  },
+  skip: {
+    label: "Skip", skipName: "Soren", title: "Soren the Surgeon",
+    blurb: "precise draws, cold maths",
+    aimNoise: 0.008, powerNoise: 0.025, candidates: 160,
+    aggression: 0.55, guardBias: 0.35, drawBias: 0.55,
+  },
+  champion: {
+    label: "Champion", skipName: "Vera", title: "Vera the Viper",
+    blurb: "relentless takeouts",
+    aimNoise: 0.0035, powerNoise: 0.012, candidates: 260,
+    aggression: 1.15, guardBias: 0.1, drawBias: 0.2,
+  },
 };

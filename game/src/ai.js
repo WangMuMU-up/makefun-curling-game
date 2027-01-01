@@ -1,7 +1,10 @@
 // The opposing skip. It reads the sheet the way a curler does — who is
 // counting, where the guards sit, whether it holds the hammer — then
-// simulates candidate draws, guards and takeouts with the real physics
-// and throws the one with the best expected end.
+// simulates candidate draws, guards, takeouts, freezes and raises with
+// the real physics and throws the one with the best expected end. Each
+// difficulty is also a personality: Pippa (Club) over-guards, Soren
+// (Skip) draws to the button, Vera (Champion) hunts takeouts, and the
+// personality weights below bend the same evaluation three ways.
 
 import { RINK, ICE, DIFFICULTY } from "./config.js";
 import { simulateThrow, scoreEnd, distToButton, inHouse } from "./physics.js";
@@ -56,7 +59,12 @@ function angleTo(x, y) {
 function candidateShots(stones, team) {
   const shots = [];
   const opp = stones.filter((s) => !s.removed && s.team !== team);
+  const own = stones.filter((s) => !s.removed && s.team === team);
   const shotStone = opp.filter(inHouse).sort((a, b) => distToButton(a) - distToButton(b))[0];
+  // A raisable own guard sitting on the centre line in front of the house.
+  const raisable = own
+    .filter((s) => !inHouse(s) && s.x > RINK.hogFarX && s.x < RINK.teeX - 3 && Math.abs(s.y - RINK.centreY) < 3)
+    .sort((a, b) => b.x - a.x)[0];
   const drawPower = ICE.drawSpeed;
   for (const curl of [-1, 1]) {
     shots.push({ kind: "draw", angle: angleTo(RINK.teeX, RINK.centreY) - curl * 0.010, power: drawPower, curl });
@@ -67,6 +75,9 @@ function candidateShots(stones, team) {
       shots.push({ kind: "takeout", angle: angleTo(shotStone.x, shotStone.y) - curl * 0.005, power: drawPower * 1.28, curl });
       shots.push({ kind: "takeout", angle: angleTo(shotStone.x, shotStone.y) - curl * 0.005, power: drawPower * 1.45, curl });
       shots.push({ kind: "freeze", angle: angleTo(shotStone.x - 1.6, shotStone.y) - curl * 0.008, power: drawPower * 0.99, curl });
+    }
+    if (raisable) {
+      shots.push({ kind: "raise", angle: angleTo(raisable.x, raisable.y) - curl * 0.005, power: drawPower * 1.12, curl });
     }
   }
   return shots;
@@ -94,6 +105,14 @@ export function chooseShot(stones, team, difficultyKey, context) {
     }
     // Without the hammer, a guard early is worth extra.
     if (context.hammer !== team && context.stonesLeft >= 6 && seed.kind === "guard") value += 0.35;
+    // Personality: aggression rewards removing opposing counters,
+    // guardBias and drawBias tilt the skip's favourite shot shapes.
+    const oppCountersBefore = stones.filter((s) => !s.removed && s.team !== team && inHouse(s)).length;
+    const oppCountersAfter = sim.stones.filter((s) => !s.removed && s.team !== team && inHouse(s)).length;
+    value += diff.aggression * Math.max(0, oppCountersBefore - oppCountersAfter) * 0.8;
+    if (seed.kind === "guard") value += diff.guardBias * 0.35;
+    if (seed.kind === "draw") value += diff.drawBias * 0.3;
+    if (seed.kind === "takeout") value += diff.aggression * 0.3;
     if (!best || value > best.value) {
       best = { ...seed, angle, power, value };
     }
